@@ -43,23 +43,21 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> removeFromCart(Post item) async {
-    if (_authProvider.currentUserId == null) {
-      cartItems = [];
+    final UserId = _authProvider.currentUserId;
+    if (UserId == null) {
+      // cartItems = [];
       errorMessage = 'Please log in to view your cart.';
-      _isLoading = false;
+      // _isLoading = false;
       notifyListeners();
       return;
     }
     try {
-      await _service.removeFromCart(
-        item: item,
-        userid: _authProvider.currentUserId!,
-      );
+      await _service.removeFromCart(item: item, userid: UserId);
       cartItems.removeWhere((element) => element.id == item.id);
       try {
         await _service.removeFromCache(item);
       } catch (e) {
-        errorMessage = 'Failed to remove from Cache:$e';
+        debugPrint('Failed to remove from Cache:$e'); //الفيتش الجاي بصلحه
       }
     } on Exception catch (e) {
       errorMessage = 'failed to remove the item: $e';
