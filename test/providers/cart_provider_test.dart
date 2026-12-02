@@ -69,7 +69,7 @@ void main() {
   test('Initial state check', () {
     expect(cartProvider.cartItems.isEmpty, true);
   });
-  group('add to cart', () {
+  group('addToCart', () {
     test('adds item, calls service with current user, and notifies', () async {
       stubAddSuccess();
       var notified = 0;
@@ -116,7 +116,7 @@ void main() {
       },
     );
   });
-  group('remove from cart', () {
+  group('removeFromCart', () {
     Future<void> seed() async {
       stubAddSuccess();
       await cartProvider.addToCart(item);
