@@ -1,13 +1,9 @@
-import 'dart:math';
-
 import 'package:art_marketplace/models/post.dart';
 import 'package:art_marketplace/providers/auth_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:art_marketplace/providers/cart_provider.dart';
 import 'package:art_marketplace/services/cart_service.dart';
-import 'package:provider/provider.dart';
-//import 'package:supabase_flutter/supabase_flutter.dart';
 import '../helpers/test_data.dart';
 
 class MockCartService extends Mock implements CartService {}
@@ -30,7 +26,7 @@ void main() {
     when(
       () => mockCartService.addToCart(
         item: any(named: 'item'),
-        userid: any(named: 'userId'),
+        userid: any(named: 'userid'),
       ),
     ).thenAnswer((_) async {});
   }
@@ -39,16 +35,10 @@ void main() {
     when(
       () => mockCartService.removeFromCart(
         item: any(named: "item"),
-        userid: any(named: 'userId'),
+        userid: any(named: 'userid'),
       ),
     ).thenAnswer((_) async {});
   }
-
-  // void cacheRemovestub() {
-  //   when(
-  //     () => mockCartService.removeFromCache(any(named: 'ittem')),
-  //   ).thenAnswer((_) async {});
-  // }
 
   setUpAll(() {
     registerFallbackValue(TestPost(id: '0', price: 12.0));
@@ -92,7 +82,7 @@ void main() {
         verify(
           () => mockCartService.addToCart(
             item: any(named: 'item'),
-            userid: any(named: 'userId'),
+            userid: any(named: 'userid'),
           ),
         ).called(1);
       },
@@ -104,7 +94,7 @@ void main() {
         when(
           () => mockCartService.addToCart(
             item: any(named: 'item'),
-            userid: any(named: 'userId'),
+            userid: any(named: 'userid'),
           ),
         ).thenThrow(Exception('boom'));
         var notified = 0;
@@ -131,6 +121,7 @@ void main() {
       verify(
         () => mockCartService.removeFromCart(item: item, userid: userId),
       ).called(1);
+      verify(() => mockCartService.removeFromCache(item)).called(1);
     });
     test('server failer: items stays in cart ,error is set', () async {
       await seed();
@@ -142,7 +133,7 @@ void main() {
       ).thenThrow(Exception('boom'));
       await cartProvider.removeFromCart(item);
       expect(cartProvider.cartItems, [item]);
-      expect(cartProvider.errorMessage, contains('failed to remove item'));
+      expect(cartProvider.errorMessage, contains('failed to remove the item'));
     });
 
     test('removing item that is not in the cart does not throw', () async {
@@ -152,8 +143,77 @@ void main() {
     });
     test('removes by id error when given a different instance', () async {
       await seed();
-      await cartProvider.removeFromCart(item);
+      stubRemoveSuccess();
+      final differentInstanceSameId = TestPost(id: item.id, price: 2.2);
+      await cartProvider.removeFromCart(differentInstanceSameId);
+      expect(
+        cartProvider.cartItems,
+        isEmpty,
+      ); ///////////////////////////////////////////
+    });
+  });
+
+  group('fetchCartItems', () {
+    test('loads items from service and caches them locally', () async {
+      final items = [TestPost(id: '1'), TestPost(id: '2')];
+      when(
+        () => mockCartService.fetchCartItems(userid: userId),
+      ).thenAnswer((_) async => items);
+      await cartProvider.fetchCartItems();
+      expect(cartProvider.cartItems, items);
+      verify(() => mockCartService.saveLocalItems(items)).called(1);
+    });
+    test('isLoading is true while fetching & false afterwards', () async {
+      when(
+        () => mockCartService.fetchCartItems(userid: any(named: 'userid')),
+      ).thenAnswer((_) async => [TestPost(id: '0')]);
+      final states = <bool>[];
+      cartProvider.addListener(
+        () => states.add(cartProvider.isLoading),
+      ); //Observer Pattern
+      await cartProvider.fetchCartItems();
+      expect(states.first, isTrue);
+      expect(cartProvider.isLoading, isFalse);
+    });
+    test(' returns fetched items if local caching fails', () async {
+      final items = [TestPost(id: '1'), TestPost(id: '2')];
+      when(
+        () => mockCartService.fetchCartItems(userid: any(named: 'userid')),
+      ).thenAnswer((_) async => items);
+      when(
+        () => mockCartService.saveLocalItems(any()),
+      ).thenThrow(Exception('disk'));
+      await cartProvider.fetchCartItems();
+      expect(cartProvider.cartItems, items);
+      expect(
+        cartProvider.errorMessage,
+        isEmpty,
+      ); //Silent Failure, Graceful Degradation
+    });
+
+    test('falls back to local items when the fetch fails', () async {
+      final cached = [TestPost(id: '1'), TestPost(id: '2')];
+
+      when(
+        () => mockCartService.fetchCartItems(userid: any(named: 'userid')),
+      ).thenThrow(Exception('offline'));
+      when(
+        () => mockCartService.readLocalItems(),
+      ).thenAnswer((_) async => cached);
+      await cartProvider.fetchCartItems();
+      expect(cartProvider.cartItems, cached);
+      expect(cartProvider.errorMessage, isNotEmpty);
+    });
+    test('sets failer message when fetch & local read both fail', () async {
+      when(
+        () => mockCartService.fetchCartItems(userid: any(named: 'userid')),
+      ).thenThrow(Exception('offline'));
+      when(
+        () => mockCartService.readLocalItems(),
+      ).thenThrow(Exception('nocached'));
+      await cartProvider.fetchCartItems();
       expect(cartProvider.cartItems, isEmpty);
+      expect(cartProvider.errorMessage, isNotEmpty);
     });
   });
 }
