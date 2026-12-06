@@ -216,4 +216,24 @@ void main() {
       expect(cartProvider.errorMessage, isNotEmpty);
     });
   });
+  group('isInCart', () {
+    test('matches on id, not instance', () async {
+      stubAddSuccess();
+      await cartProvider.addToCart(TestPost(id: '0'));
+      expect(cartProvider.isIncart(TestPost(id: '0')), isTrue);
+      expect(cartProvider.isIncart(TestPost(id: '1')), isFalse);
+    });
+  });
+  group('totalPrice', () {
+    test('is 0.0 for an empty cart', () {
+      expect(cartProvider.totalPrice, 0.0);
+    });
+    test('sums item prices', () async {
+      cartProvider.cartItems = [
+        TestPost(id: '0', price: 10.5),
+        TestPost(id: '1', price: 4.25),
+      ];
+      expect(cartProvider.totalPrice, closeTo(14.75, 0.0001));
+    });
+  });
 }
