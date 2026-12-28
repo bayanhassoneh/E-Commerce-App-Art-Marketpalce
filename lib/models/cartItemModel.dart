@@ -15,8 +15,8 @@ class Cartitemmodel {
   late String description;
   late String imageUrl;
   late String createdAt;
-  late String? username;
-  late String? userProfilePicture;
+  String? username; //بدون ليت لانه نلابل
+
   Cartitemmodel({
     required this.id,
     required this.artistId,
@@ -25,8 +25,7 @@ class Cartitemmodel {
     required this.description,
     required this.imageUrl,
     required this.createdAt,
-    required this.username,
-    required this.userProfilePicture,
+    this.username,
   });
   factory Cartitemmodel.fromPost(Post post) {
     return Cartitemmodel(
@@ -38,7 +37,6 @@ class Cartitemmodel {
       imageUrl: post.imageUrl,
       createdAt: post.createdAt,
       username: post.profile?.username,
-      userProfilePicture: post.profile?.profilePicture,
     );
   }
 }

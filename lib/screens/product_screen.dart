@@ -17,32 +17,27 @@ class _ProductScreenState extends State<ProductScreen> {
   bool isLiked = false;
   bool added = false;
 
-  @override
-  void initState() {
-    super.initState();
+  // @override
+  // void initState() {
+  //   super.initState();
 
-    Future.microtask(() {
-      Post initpost = ModalRoute.of(context)!.settings.arguments as Post;
-      context.read<PostProvider>().initPost(initpost);
-    });
-  }
+  //   Future.microtask(() {
+  //     Post initpost = ModalRoute.of(context)!.settings.arguments as Post;
+  //     context.read<PostProvider>().initPost(
+  //       initpost,
+  //     ); /////////////////////////////////////
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
     final currentUser = context.read<AuthProvider>().currentUserId;
-    final post = context.watch<PostProvider>().post;
-    if (post == null) {
-      return Scaffold(
-        appBar: PreferredSize(
-          preferredSize: const Size.fromHeight(44.0),
-          child: CupertinoNavigationBar(middle: Text('Post')),
-        ),
-        body: const Center(child: CircularProgressIndicator()),
-      );
-    }
-    final isMyPost = currentUser == post!.artistId;
+    final post = ModalRoute.of(context)!.settings.arguments as Post;
+    //  final post = context.watch<PostProvider>().post;
+
+    final isMyPost = currentUser == post.artistId;
     final cartProvider = context.watch<CartProvider>();
-    bool added = cartProvider.isIncart(post);
+    bool added = cartProvider.isInCart(post);
     final date = DateTime.parse(post.createdAt);
     if (post.profile == null) {}
     return Scaffold(
@@ -68,12 +63,12 @@ class _ProductScreenState extends State<ProductScreen> {
                   Text(
                     '\$${post.price}',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: 20,
                       fontWeight: FontWeight.bold,
                       color: Colors.deepOrange,
                     ),
                   ),
-                  SizedBox(width: 140),
+                  Spacer(),
                   !isMyPost
                       ? Align(
                           alignment: Alignment.center,
@@ -121,7 +116,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 ],
               ),
 
-              SizedBox(height: 10),
+              // SizedBox(height: ),
               Text(
                 post.title,
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.bold),
@@ -132,7 +127,7 @@ class _ProductScreenState extends State<ProductScreen> {
               SizedBox(height: 10),
 
               Text(
-                'by ${post.profile?.username ?? 'loading..'} ',
+                'by ${post.profile?.username ?? 'unkown user'} ',
                 style: TextStyle(
                   fontSize: 16,
                   color: Color.fromARGB(255, 39, 39, 39),

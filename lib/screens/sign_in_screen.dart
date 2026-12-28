@@ -34,33 +34,36 @@ class _SignInScreenState extends State<SignInScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       //do not resize the screen when the keyboard appears
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(44.0), // الارتفاع القياسي لآيفون
-        child: CupertinoNavigationBar(
-          middle: Text(
-            "sign in",
-            style: TextStyle(color: CupertinoColors.inactiveGray, fontSize: 20),
-            // textAlign: TextAlign.center,
-          ),
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        shape: const Border(
+          bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1),
+        ),
+        elevation: 0,
+        title: Text(
+          "sign in",
+          style: TextStyle(color: CupertinoColors.inactiveGray, fontSize: 20),
+          // textAlign: TextAlign.center,
         ),
       ),
       body: Padding(
         padding: const EdgeInsets.all(35.0),
+
         child: Form(
           key: _formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Container(height: 100),
+              Container(height: 60),
               Align(
                 alignment: AlignmentDirectional.topCenter,
                 child: ShaderMask(
                   shaderCallback: (bounds) {
                     return const LinearGradient(
                       colors: <Color>[
-                        Color.fromARGB(255, 2, 2, 255), 
-                        Color.fromARGB(255, 179, 132, 233), 
+                        Color.fromARGB(255, 2, 2, 255),
+                        Color.fromARGB(255, 179, 132, 233), // البنفسجي,
                       ],
                       begin: Alignment.centerLeft, // بيبدأ الأزرق من اليسار
                       end: Alignment.centerRight, // بينتهي البنفسجي على اليمين
@@ -70,31 +73,17 @@ class _SignInScreenState extends State<SignInScreen> {
                     // السطر اللي فوق بضمن إنه الـ 0 و 0 هي أول النص، والجرادينت بيمشي على قد عرض النص بالظبط
                   },
                   child: const Text(
-                    'log into PaintPay',
+                    'PaintPay',
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
-                      fontSize: 20,
+                      fontSize: 25,
                       color: Colors
                           .white, // ضروري يكون أبيض عشان الشيدر يطبع الألوان عليه صح
                     ),
                   ),
                 ),
-                // Text(
-                //   'log into PaintPay',
-                //   style: TextStyle(
-                //     foreground: Paint()
-                //       ..shader = LinearGradient(
-                //         colors: <Color>[
-                //           const Color.fromARGB(255, 2, 2, 255),
-                //           const Color.fromARGB(255, 179, 132, 233),
-                //         ],
-                //       ).createShader(Rect.fromLTWH(0.0, 0.0, 200.0, 70.0)),
-                //     fontWeight: FontWeight.bold,
-                //     fontSize: 20,
-                //   ),
-                // ),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 50),
               CustomTextFeild(
                 hint: "Email",
                 controller: _emailcontroller,
@@ -124,7 +113,7 @@ class _SignInScreenState extends State<SignInScreen> {
               Consumer<AuthProvider>(
                 builder: (context, auth, child) {
                   return CustomButton(
-                    text: "log in",
+                    text: "Log in",
                     isLoading: auth.isLoading,
                     onPressed: auth.isLoading
                         ? null
@@ -157,10 +146,16 @@ class _SignInScreenState extends State<SignInScreen> {
                 onPressed: () {
                   Navigator.pushNamed(context, '/forgetPassword');
                 },
-                child: Text("forgot password?"),
+                child: Text(
+                  "Forgot password?",
+                  style: TextStyle(
+                    color: const Color.fromARGB(255, 72, 78, 239),
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
               ),
 
-              const SizedBox(height: 50),
+              const SizedBox(height: 30),
               Consumer<AuthProvider>(
                 builder: (context, auth, child) {
                   return SizedBox(
@@ -192,7 +187,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 ),
                                 const SizedBox(width: 10),
                                 const Text(
-                                  "Log in with Google",
+                                  "Continue with Google",
                                   style: TextStyle(fontSize: 16),
                                 ),
                               ],
@@ -202,23 +197,44 @@ class _SignInScreenState extends State<SignInScreen> {
                 },
               ),
 
-              SizedBox(height: 20),
+              // SizedBox(height: 170),
+              Spacer(),
               SizedBox(
-                height: 50,
-                child: OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color.fromARGB(255, 72, 78, 239),
-                    overlayColor: Colors.blueAccent,
-                    //surfaceTintColor: Colors.blueAccent,
-                    side: BorderSide(
-                      color: const Color.fromARGB(255, 5, 13, 246),
+                height: 60,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+
+                  children: [
+                    Text(
+                      'New to PaintPay? ',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: const Color.fromARGB(255, 124, 124, 124),
+                        // fontWeight: FontWeight.bold,
+                      ),
                     ),
-                    // disabledForegroundColor: Colors.blueAccent,
-                  ),
-                  onPressed: () {
-                    Navigator.pushNamed(context, '/SignUp');
-                  },
-                  child: Text("sign up", style: TextStyle(fontSize: 16)),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero, //مسافه زايده
+                        minimumSize: Size.zero, //الحد الادنى للعرض والطول
+                        tapTargetSize: MaterialTapTargetSize
+                            .shrinkWrap, //لمسة على قد الكلمه
+                        overlayColor: Colors.grey,
+                        splashFactory: NoSplash.splashFactory,
+                      ),
+                      onPressed: () {
+                        Navigator.pushNamed(context, '/SignUp');
+                      },
+                      child: Text(
+                        'Sign up',
+                        style: TextStyle(
+                          color: const Color.fromARGB(255, 72, 78, 239),
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],

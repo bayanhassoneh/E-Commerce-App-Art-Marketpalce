@@ -21,7 +21,7 @@ class CustomTextFeild extends StatelessWidget {
       validator: validator,
       decoration: InputDecoration(
         labelText: hint,
-        labelStyle: TextStyle(color: Colors.grey),
+        labelStyle: TextStyle(color: const Color.fromARGB(255, 124, 124, 124)),
         border: OutlineInputBorder(),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),

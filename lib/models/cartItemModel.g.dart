@@ -52,13 +52,8 @@ const CartitemmodelSchema = CollectionSchema(
       name: r'title',
       type: IsarType.string,
     ),
-    r'userProfilePicture': PropertySchema(
-      id: 7,
-      name: r'userProfilePicture',
-      type: IsarType.string,
-    ),
     r'username': PropertySchema(
-      id: 8,
+      id: 7,
       name: r'username',
       type: IsarType.string,
     )
@@ -90,12 +85,6 @@ int _cartitemmodelEstimateSize(
   bytesCount += 3 + object.imageUrl.length * 3;
   bytesCount += 3 + object.title.length * 3;
   {
-    final value = object.userProfilePicture;
-    if (value != null) {
-      bytesCount += 3 + value.length * 3;
-    }
-  }
-  {
     final value = object.username;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -117,8 +106,7 @@ void _cartitemmodelSerialize(
   writer.writeString(offsets[4], object.imageUrl);
   writer.writeDouble(offsets[5], object.price);
   writer.writeString(offsets[6], object.title);
-  writer.writeString(offsets[7], object.userProfilePicture);
-  writer.writeString(offsets[8], object.username);
+  writer.writeString(offsets[7], object.username);
 }
 
 Cartitemmodel _cartitemmodelDeserialize(
@@ -135,8 +123,7 @@ Cartitemmodel _cartitemmodelDeserialize(
     imageUrl: reader.readString(offsets[4]),
     price: reader.readDouble(offsets[5]),
     title: reader.readString(offsets[6]),
-    userProfilePicture: reader.readStringOrNull(offsets[7]),
-    username: reader.readStringOrNull(offsets[8]),
+    username: reader.readStringOrNull(offsets[7]),
   );
   return object;
 }
@@ -163,8 +150,6 @@ P _cartitemmodelDeserializeProp<P>(
     case 6:
       return (reader.readString(offset)) as P;
     case 7:
-      return (reader.readStringOrNull(offset)) as P;
-    case 8:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -1201,160 +1186,6 @@ extension CartitemmodelQueryFilter
   }
 
   QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureIsNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNull(
-        property: r'userProfilePicture',
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureIsNotNull() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(const FilterCondition.isNotNull(
-        property: r'userProfilePicture',
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureEqualTo(
-    String? value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'userProfilePicture',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureGreaterThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        include: include,
-        property: r'userProfilePicture',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureLessThan(
-    String? value, {
-    bool include = false,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.lessThan(
-        include: include,
-        property: r'userProfilePicture',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureBetween(
-    String? lower,
-    String? upper, {
-    bool includeLower = true,
-    bool includeUpper = true,
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.between(
-        property: r'userProfilePicture',
-        lower: lower,
-        includeLower: includeLower,
-        upper: upper,
-        includeUpper: includeUpper,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureStartsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.startsWith(
-        property: r'userProfilePicture',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureEndsWith(
-    String value, {
-    bool caseSensitive = true,
-  }) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.endsWith(
-        property: r'userProfilePicture',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureContains(String value, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.contains(
-        property: r'userProfilePicture',
-        value: value,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureMatches(String pattern, {bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.matches(
-        property: r'userProfilePicture',
-        wildcard: pattern,
-        caseSensitive: caseSensitive,
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureIsEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.equalTo(
-        property: r'userProfilePicture',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
-      userProfilePictureIsNotEmpty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addFilterCondition(FilterCondition.greaterThan(
-        property: r'userProfilePicture',
-        value: '',
-      ));
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterFilterCondition>
       usernameIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
@@ -1605,20 +1436,6 @@ extension CartitemmodelQuerySortBy
     });
   }
 
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterSortBy>
-      sortByUserProfilePicture() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'userProfilePicture', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterSortBy>
-      sortByUserProfilePictureDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'userProfilePicture', Sort.desc);
-    });
-  }
-
   QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterSortBy> sortByUsername() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'username', Sort.asc);
@@ -1735,20 +1552,6 @@ extension CartitemmodelQuerySortThenBy
     });
   }
 
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterSortBy>
-      thenByUserProfilePicture() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'userProfilePicture', Sort.asc);
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterSortBy>
-      thenByUserProfilePictureDesc() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addSortBy(r'userProfilePicture', Sort.desc);
-    });
-  }
-
   QueryBuilder<Cartitemmodel, Cartitemmodel, QAfterSortBy> thenByUsername() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'username', Sort.asc);
@@ -1813,14 +1616,6 @@ extension CartitemmodelQueryWhereDistinct
     });
   }
 
-  QueryBuilder<Cartitemmodel, Cartitemmodel, QDistinct>
-      distinctByUserProfilePicture({bool caseSensitive = true}) {
-    return QueryBuilder.apply(this, (query) {
-      return query.addDistinctBy(r'userProfilePicture',
-          caseSensitive: caseSensitive);
-    });
-  }
-
   QueryBuilder<Cartitemmodel, Cartitemmodel, QDistinct> distinctByUsername(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
@@ -1876,13 +1671,6 @@ extension CartitemmodelQueryProperty
   QueryBuilder<Cartitemmodel, String, QQueryOperations> titleProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'title');
-    });
-  }
-
-  QueryBuilder<Cartitemmodel, String?, QQueryOperations>
-      userProfilePictureProperty() {
-    return QueryBuilder.apply(this, (query) {
-      return query.addPropertyName(r'userProfilePicture');
     });
   }
 

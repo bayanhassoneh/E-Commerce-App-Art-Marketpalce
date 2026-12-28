@@ -7,7 +7,7 @@ import 'package:art_marketplace/services/cart_service.dart';
 class CartProvider extends ChangeNotifier {
   final CartService _service;
   final AuthProvider _authProvider;
-  CartProvider(this._service, {AuthProvider? authProvider})
+  CartProvider(this._service, {required AuthProvider? authProvider})
     : _authProvider = authProvider ?? AuthProvider();
   //{}=optional/named parameter
   //البرايفيت فاريابل بقدرش اعمل عليه اكسس جوات الاوبشنال , فبتختلف طريقة كتابته و استقباله
@@ -15,11 +15,22 @@ class CartProvider extends ChangeNotifier {
 
   List<Post> cartItems = [];
   List<Cartitemmodel> localItems = [];
-  String errorMessage = '';
+  String? errorMessage;
   bool _isLoading = false;
+  String? get error => errorMessage;
   bool get isLoading => _isLoading;
+  String? _lastUserId;
+
+  void onUserChanged(String? userId) {
+    final previos = _lastUserId;
+    _lastUserId = userId;
+    if (previos != null && previos != _lastUserId) {
+      Future.microtask(clearCart);
+    }
+  }
 
   Future<void> addToCart(Post item) async {
+    errorMessage = null;
     if (_authProvider.currentUserId == null) {
       cartItems = [];
       errorMessage = 'Please log in to view your cart.';
@@ -27,13 +38,19 @@ class CartProvider extends ChangeNotifier {
       notifyListeners();
       return;
     }
-    if (!isIncart(item)) {
+
+    if (!isInCart(item)) {
       try {
         await _service.addToCart(
           item: item,
           userid: _authProvider.currentUserId!,
         );
         cartItems.add(item);
+        try {
+          await _service.saveLocalItems(cartItems);
+        } catch (e) {
+          debugPrint('Failed to add to local:$e');
+        }
       } on Exception catch (e) {
         errorMessage = 'failed to add the item: $e';
       } finally {
@@ -43,16 +60,15 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> removeFromCart(Post item) async {
-    final UserId = _authProvider.currentUserId;
-    if (UserId == null) {
-      // cartItems = [];
+    errorMessage = null;
+    final userId = _authProvider.currentUserId;
+    if (userId == null) {
       errorMessage = 'Please log in to view your cart.';
-      // _isLoading = false;
       notifyListeners();
       return;
     }
     try {
-      await _service.removeFromCart(item: item, userid: UserId);
+      await _service.removeFromCart(item: item, userid: userId);
       cartItems.removeWhere((element) => element.id == item.id);
       try {
         await _service.removeFromCache(item);
@@ -67,6 +83,7 @@ class CartProvider extends ChangeNotifier {
   }
 
   Future<void> fetchCartItems() async {
+    errorMessage = null;
     if (_authProvider.currentUserId == null) {
       cartItems = [];
       errorMessage = 'Please log in to view your cart.';
@@ -83,12 +100,12 @@ class CartProvider extends ChangeNotifier {
       try {
         await _service.saveLocalItems(cartItems);
       } catch (e) {
-        print(e);
+        debugPrint(e.toString());
       }
     } on Exception catch (e) {
       try {
         cartItems = await _service.readLocalItems();
-        errorMessage = 'an error accrued: $e';
+        errorMessage = 'an error occurred: $e';
       } on Exception catch (e) {
         errorMessage = 'Failed to load latest updates: $e';
       }
@@ -98,11 +115,23 @@ class CartProvider extends ChangeNotifier {
     }
   }
 
-  bool isIncart(Post item) {
+  bool isInCart(Post item) {
     return cartItems.any((cartItem) => cartItem.id == item.id);
   }
 
   double get totalPrice {
     return cartItems.fold(0.0, (total, item) => total + item.price);
+  }
+
+  Future<void> clearCart() async {
+    cartItems = [];
+    errorMessage = null;
+    _isLoading = false;
+    notifyListeners();
+    try {
+      await _service.clearLocalItems();
+    } catch (e) {
+      debugPrint('Failed to clear local cart: $e');
+    }
   }
 }

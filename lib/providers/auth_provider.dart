@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthProvider extends ChangeNotifier {
   final AuthService _authService = AuthService();
+  StreamSubscription<AuthState>? _authSub;
   String? _selectedMonth;
   int? _selectedDay;
   int? _selectedYear;
@@ -34,9 +35,17 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> init() async {
     await _authService.initGoogle();
-    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+    _authSub?.cancel();
+    _authSub = Supabase.instance.client.auth.onAuthStateChange.listen((data) {
       notifyListeners();
     });
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _authService.dispose();
+    super.dispose();
   }
 
   Future<void> googleSignIn() async {
@@ -160,11 +169,18 @@ class AuthProvider extends ChangeNotifier {
   Future<void> signOut() async {
     _isLoading = true;
     notifyListeners();
-    print('signout starts');
-    await _authService.signOut();
-    _isLoading = false;
-    print('signed out successfuly');
-    notifyListeners();
+    try {
+      print('signout starts');
+      await _authService.signOut();
+      print('signed out successfuly');
+    } on Exception catch (e, st) {
+      debugPrint('signOut failed: $e');
+      debugPrintStack(stackTrace: st);
+      rethrow;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
   }
 
   void disposeService() {

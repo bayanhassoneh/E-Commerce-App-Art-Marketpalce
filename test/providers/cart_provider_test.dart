@@ -220,8 +220,8 @@ void main() {
     test('matches on id, not instance', () async {
       stubAddSuccess();
       await cartProvider.addToCart(TestPost(id: '0'));
-      expect(cartProvider.isIncart(TestPost(id: '0')), isTrue);
-      expect(cartProvider.isIncart(TestPost(id: '1')), isFalse);
+      expect(cartProvider.isInCart(TestPost(id: '0')), isTrue);
+      expect(cartProvider.isInCart(TestPost(id: '1')), isFalse);
     });
   });
   group('totalPrice', () {

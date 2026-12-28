@@ -66,6 +66,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         return;
       }
 
+      if (data.event == AuthChangeEvent.tokenRefreshed) return;
       // تحديث بيانات المستخدم الحالي
       _user = data.session?.user;
       print('Auth event: ${data.event}');
@@ -89,19 +90,27 @@ class _AuthWrapperState extends State<AuthWrapper> {
 
   // دالة منفصلة ومحمية بالكامل لجلب حالة الـ username
   Future<void> _fetchProfileStatus(String userId) async {
+    print('fetch started');
     try {
       // التاكد و التعديل بالنسبه لل offline state!!
       //لان ممكن ما يجيب البيانات بسبب النت فيعمله نل فيطلب يوزر ...
-
+      if (_supabase.auth.currentSession?.isExpired ?? true) {
+        await _supabase.auth.refreshSession().timeout(
+          const Duration(seconds: 8),
+        ); // لو فشلت بتروح للـ catch
+      }
       final profile = await _supabase
           .from('profiles')
           .select('user_name')
           .eq('id', userId)
           .maybeSingle(); // يرجع null بكل هدوء إذا كان السجل غير موجود بعد
 
+      print("PROFILE RESULT: $profile");
+      print("SESSION: ${_supabase.auth.currentSession?.isExpired}");
       if (profile == null) {
         // إذا كان التريجر لم ينشئ السجل بعد أو السجل غير موجود -> حتماً يحتاج يوزر نيم
         _needsUsername = true;
+        ////////////////////////////////////////////////////////////////////////////////
       } else {
         // إذا السجل موجود، نتأكد هل الحقل الخاص باليوزر نيم فارغ أم لا
         final String? username = profile['user_name'];
@@ -110,7 +119,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
     } catch (e) {
       print("Error fetching profile inside wrapper: $e");
       // في حال حدوث أي خطأ بالاتصال، نضعه true كحماية لكي لا يعلق التطبيق
-      _needsUsername = true;
+      // _needsUsername = false;
     }
 
     if (mounted) {

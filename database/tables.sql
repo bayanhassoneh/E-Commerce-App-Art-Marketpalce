@@ -8,6 +8,7 @@ user_name text unique,
 cover_url text,
 location text, 
 bio text,
+social_link text
 followers integer default 0,
 following integer default 0,
 --add
@@ -19,6 +20,7 @@ joined_date timestamp with time zone default timezone('utc'::text, now()) not nu
 create table public.artworks (
   id uuid default gen_random_uuid() primary key,
 user_id uuid references public.profiles(id) on delete cascade, 
+like_count integer not null default 0
   title text ,
   description text,
   image_url text ,
@@ -30,8 +32,8 @@ created_at timestamp with time zone default timezone('utc'::text, now()) not nul
 -- likes table
 create table public.likes (
   id uuid default gen_random_uuid() primary key  ,
-  user_id uuid references public.profiles(id) on delete cascade ,
-artworks_id uuid references public.artworks(id) on delete cascade,
+  user_id uuid references public.profiles(id) on delete cascade not null,
+artworks_id uuid references public.artworks(id) on delete cascade not null,
 created_at timestamp with time zone default timezone('utc'::text, now()),
 unique(user_id, artworks_id)
 );

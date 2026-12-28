@@ -48,7 +48,7 @@ class Post {
         id: cartItem.artistId,
         username: cartItem.username ?? '',
         bio: '',
-        profilePicture: cartItem.userProfilePicture ?? 'Unknown User',
+        profilePicture: 'assets/images/default_avatar.png',
         socialLink: '',
         location: '',
         joinedDate: '',

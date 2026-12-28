@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:art_marketplace/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -42,30 +41,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final date = DateTime.parse(profile!.joinedDate);
 
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(44.0), // الارتفاع القياسي لآيفون
-        child: Builder(
-          builder: (context) => CupertinoNavigationBar(
-            leading: isMyProfile
-                ? CupertinoButton(
-                    padding: EdgeInsets.zero,
-                    child: const Icon(
-                      CupertinoIcons.line_horizontal_3,
-                      color: Color.fromARGB(255, 89, 46, 241),
-                    ),
-                    onPressed: () {
-                      Scaffold.of(context).openDrawer();
-                    },
-                  )
-                : null,
-            middle: Text(
-              provider.profile?.username ?? '',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-            ),
+      appBar: AppBar(
+        shape: Border(bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1)),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        title: Text(
+          provider.profile?.username ?? '',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 20,
+            color: const Color.fromARGB(187, 0, 0, 0),
           ),
         ),
       ),
 
+      //  PreferredSize(
+      //   preferredSize: const Size.fromHeight(44.0), // الارتفاع القياسي لآيفون
+      //   child: Builder(
+      //     builder: (context) => CupertinoNavigationBar(
+      //       leading: isMyProfile
+      //           ? CupertinoButton(
+      //               padding: EdgeInsets.zero,
+      //               child: const Icon(
+      //                 CupertinoIcons.line_horizontal_3,
+      //                 color: Color.fromARGB(255, 89, 46, 241),
+      //               ),
+      //               onPressed: () {
+      //                 Scaffold.of(context).openDrawer();
+      //               },
+      //             )
+      //           : null,
+      //       middle: Text(
+      //         provider.profile?.username ?? '',
+      //         style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+      //       ),
+      //     ),
+      //   ),
+      // ),
       drawer: isMyProfile ? const AppDrawer() : null,
       body: SingleChildScrollView(
         child: Padding(

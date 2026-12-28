@@ -1,5 +1,6 @@
 import 'package:art_marketplace/core/utils/isar_helpers.dart';
 import 'package:art_marketplace/models/post.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:art_marketplace/models/cartItemModel.dart';
 import 'package:isar/isar.dart';
@@ -32,12 +33,13 @@ class CartService {
   Future<List<Post>> fetchCartItems({required String userid}) async {
     final response = await _supabase
         .from('cart_items')
-        .select('''*, artworks(*)''')
+        .select(' artworks(*,profiles(user_name))')
         .eq('user_id', userid)
         .order('created_at', ascending: false); //من الاحدث للاقدم
-
-    return response.map((item) {
+    debugPrint('cart rows: ${response.length}');
+    return response.where((item) => item['artworks'] != null).map((item) {
       final posts = item['artworks'] as Map<String, dynamic>;
+
       return Post.fromMap(posts);
     }).toList();
   }
@@ -66,5 +68,11 @@ class CartService {
         .map((post) => Post.fromCartItem(post))
         .toList();
     return cartItems;
+  }
+
+  Future<void> clearLocalItems() async {
+    await isar.writeTxn(() async {
+      await isar.cartitemmodels.clear();
+    });
   }
 }

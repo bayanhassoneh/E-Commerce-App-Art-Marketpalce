@@ -14,7 +14,7 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   @override
-  void initStat() {
+  void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       context.read<CartProvider>().fetchCartItems();
@@ -25,13 +25,12 @@ class _CartScreenState extends State<CartScreen> {
   Widget build(BuildContext context) {
     final cartProvider = context.watch<CartProvider>();
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(44.0),
-        child: CupertinoNavigationBar(
-          middle: Text(
-            'cart',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-          ),
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+        shape: Border(bottom: BorderSide(color: Color(0xFFE5E7EB), width: 1)),
+        title: Text(
+          'cart',
+          style: TextStyle(color: CupertinoColors.inactiveGray, fontSize: 20),
         ),
       ),
 
@@ -45,7 +44,7 @@ class _CartScreenState extends State<CartScreen> {
                       'cart is empty.',
                       style: TextStyle(
                         fontSize: 18,
-                        color: Color.fromARGB(174, 255, 109, 64),
+                        color: Color.fromARGB(173, 87, 87, 87),
                       ),
                     ),
                   )
@@ -67,34 +66,58 @@ class _CartScreenState extends State<CartScreen> {
 
           // child: Text('checkout')),
           Container(
-            height: 80,
             width: double.infinity,
-
+            decoration: BoxDecoration(
+              color: Theme.of(context).colorScheme.surface,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  offset: Offset(0, -4),
+                  blurRadius: 16,
+                ),
+              ],
+            ),
             // color: Colors.white,
             alignment: Alignment.center,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
-              child: Row(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    'Total price:\$${cartProvider.totalPrice.toStringAsFixed(2)}',
-                    style: TextStyle(
-                      fontSize: 20,
-                      color: const Color.fromARGB(255, 196, 93, 24),
-                      fontWeight: FontWeight.bold,
-                    ),
+                  Row(
+                    children: [
+                      Text(
+                        'Total price:\$${cartProvider.totalPrice.toStringAsFixed(2)}',
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Spacer(),
+                      Text(
+                        cartProvider.totalPrice.toStringAsFixed(2),
+                        style: TextStyle(
+                          fontSize: 20,
+                          color: Colors.black,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
                   ),
-                  // SizedBox(width: 70),
+                  SizedBox(height: 12),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 50,
+                        // horizontal: 50,
                         vertical: 10,
                       ),
                       backgroundColor: Color.fromARGB(234, 88, 46, 241),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(0),
+                        borderRadius: BorderRadius.circular(25),
                       ),
                     ),
                     child: Text(

@@ -16,8 +16,10 @@ class PostProvider extends ChangeNotifier {
   File? get selectedImage => _selectedImage;
   bool get isLoading => _isLoading;
   List<Post> posts = [];
-  Post? post;
+  // Post? post;
 
+  String? _error;
+  String? get error => _error;
   Future<void> pickImage() async {
     File? imageFile = await _imagePickerService.pickImage();
     if (imageFile != null) {
@@ -31,10 +33,13 @@ class PostProvider extends ChangeNotifier {
     String title,
     double price,
   ) async {
+    if (_selectedImage == null) {
+      _error = 'an error ocurred';
+      return false;
+    }
     _isLoading = true;
+    _error = null;
     notifyListeners();
-
-    if (_selectedImage == null) return false;
 
     try {
       final imageUrl = await _storageService.uploadPost(_selectedImage!);
@@ -48,6 +53,7 @@ class PostProvider extends ChangeNotifier {
 
       return true;
     } on Exception catch (e) {
+      _error = 'Error creating post';
       print("Error creating post: $e");
       return false;
     } finally {
@@ -59,10 +65,16 @@ class PostProvider extends ChangeNotifier {
   Future<void> fetchFeedPosts() async {
     try {
       _isLoading = true;
+      _error = null;
       notifyListeners();
 
-      posts = await _postService.fetchFeedPosts();
+      posts = await _postService.fetchFeedPosts().timeout(
+        const Duration(seconds: 15),
+      );
+    } on TimeoutException {
+      _error = 'Connection error, try again.';
     } catch (e) {
+      _error = 'an error occurred ,please check your internet connection';
       debugPrint(e.toString());
     } finally {
       _isLoading = false;
@@ -70,24 +82,27 @@ class PostProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> initPost(Post initpost) async {
-    post = initpost;
-    notifyListeners();
-    if (initpost.profile == null) {
-      await getPostInfo(initpost.id);
-    }
-  }
+  //   Future<void> initPost(Post initpost) async {
+  //     post = initpost;
+  //  _error = null;
+  //     notifyListeners();
+  //     if (initpost.profile == null) {
+  //       await getPostInfo(initpost.id);
+  //     }
+  //   }
 
-  Future<void> getPostInfo(String id) async {
-    try {
-      _isLoading = true;
-      notifyListeners();
-      post = await _postService.getPostInfo(id);
-    } catch (e) {
-      print('error acurred:$e');
-    } finally {
-      _isLoading = false;
-      notifyListeners();
-    }
-  }
+  //   Future<void> getPostInfo(String id) async {
+  //     _error = null;
+  //     _isLoading = true;
+  //     notifyListeners();
+  //     try {
+  //       post = await _postService.getPostInfo(id);
+  //     } catch (e) {
+  //       _error = ' error occurred';
+  //       debugPrint('error occurred:$e');
+  //     } finally {
+  //       _isLoading = false;
+  //       notifyListeners();
+  //     }
+  //   }
 }

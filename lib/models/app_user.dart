@@ -26,7 +26,7 @@ class AppUser {
       id: map['id'] ?? '',
       username: map['user_name'] ?? 'undefined user',
       bio: map['bio'] ?? '',
-      profilePicture: map['cover_url'] ?? '',
+      profilePicture: map['cover_url'] ?? 'assets/images/default_avatar.png',
       socialLink: map['social_link'] ?? '',
       location: map['location'] ?? '',
       joinedDate: map['joined_date'] ?? '',

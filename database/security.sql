@@ -41,14 +41,14 @@ ON artworks FOR DELETE
 USING (auth.uid() = user_id);
 
 --likes policies >>>>>>>>>>>
-create policy "everyone can see artworks "
+create policy "likes are viewable by everyone"
 on public.likes for select using(true);
-
-create policy " only Authenticated can like artworks"
-on public.likes for insert WITH CHECK(auth.role() = 'authenticated' AND auth.uid() = user_id);
-
-create policy "Users can delete their own likes"
-on public.likes for delete using(auth.uid()= user_id);
+create policy "users can like as themselves"
+on public.likes for insert to authenticated
+with check ((select auth.uid())=user_id);
+create policy "users can remove their own likes"
+on public.likes for delete to authenticated
+using ((select auth.uid())=user_id);
 
 -- order policies >>>>>>>>>>>
 create policy "user can see only their own previous orders "

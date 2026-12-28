@@ -39,8 +39,7 @@ void main() async {
   try {
     await Supabase.initialize(
       url: 'https://pjvkgmqbztlgzzacesob.supabase.co',
-      anonKey:
-          'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBqdmtnbXFienRsZ3p6YWNlc29iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzNDI2MjAsImV4cCI6MjA5MDkxODYyMH0.SLMkP59YXQZYawnyTiyRkwyMPWSROSNisKc_zWDqMsw',
+      publishableKey: 'sb_publishable_W3U1Q1UZj3SyKcZTGfkCTA_a3Sy1CvP',
     );
   } catch (e) {
     print("Supabase Initialization Error: $e");
@@ -60,8 +59,17 @@ void main() async {
         //.. >>casecade operator
         ChangeNotifierProvider(create: (_) => PostProvider()),
         ChangeNotifierProvider(create: (_) => ProfileProvider()),
-        ChangeNotifierProvider(
-          create: (_) => CartProvider(cartservice(IsarService.isar)),
+        ChangeNotifierProxyProvider<AuthProvider, CartProvider>(
+          create: (context) => CartProvider(
+            CartService(IsarService.isar),
+            authProvider: context.read<AuthProvider>(),
+          ),
+          update: (context, value, previous) {
+            //value> authprovider
+            //previous> cartprovider
+            previous!.onUserChanged(value.currentUserId);
+            return previous;
+          },
         ),
         ChangeNotifierProvider(create: (_) => SearchProvider()),
       ],
@@ -72,23 +80,27 @@ void main() async {
 
 class MyApp extends StatelessWidget {
   MyApp({super.key});
+  ThemeData buildTheme(Brightness brightness) {
+    return ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color.fromARGB(255, 182, 180, 210),
+        brightness: brightness,
+      ),
+      useMaterial3: true,
+      appBarTheme: const AppBarTheme(
+        centerTitle: true,
+        scrolledUnderElevation: 0,
+        titleTextStyle: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = context.watch<ThemeProvider>();
     return MaterialApp(
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 253, 253, 253),
-        ),
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 182, 180, 210),
-          brightness: Brightness.dark,
-        ),
-        useMaterial3: true,
-      ),
+      theme: buildTheme(Brightness.light),
+      darkTheme: buildTheme(Brightness.dark),
       themeMode: themeProvider.themeMode,
       navigatorKey: navigatorKey,
       initialRoute: '/',
